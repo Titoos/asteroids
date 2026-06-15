@@ -3,8 +3,8 @@ from circleshape import CircleShape
 from constants import *
 
 class Shot(CircleShape):
-    def __init__(self, x: int, y: int)-> None:
-        super().__init__(x, y , SHOT_RADIUS)
+    def __init__(self, x: int, y: int, radius: float)-> None:
+        super().__init__(x, y, radius)
     
     def draw(self, screen: pygame.Surface) -> None:
         pygame.draw.circle(screen,"white",self.position,self.radius,LINE_WIDTH)

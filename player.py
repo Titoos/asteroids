@@ -9,6 +9,8 @@ class Player(CircleShape):
         super().__init__(x, y, PLAYER_RADIUS)
         self.rotation= 0
         self.shot_cd = 0
+        self.__lives = 3
+        self.__weapon_level = 1
 
     def triangle(self) -> list[pygame.Vector2]:
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
@@ -60,7 +62,38 @@ class Player(CircleShape):
     def shoot(self) -> None:
         x = self.position[0]
         y = self.position[1]
-        shot = Shot(x, y)
-        shot.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED
-        
-        
+        if self.__weapon_level == 1:
+            shot = Shot(x, y, SHOT_RADIUS)
+            shot.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED
+        if self.__weapon_level == 2:
+            shot = Shot(x, y, SHOT_RADIUS + 2)
+            shot.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.1
+        elif self.__weapon_level == 3:
+            shotA = Shot(x, y, SHOT_RADIUS + 2)
+            shotB = Shot(x, y, SHOT_RADIUS)
+            shotC = Shot(x, y, SHOT_RADIUS)
+
+            shotA.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.1
+            shotB.velocity = pygame.Vector2(0.5,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.0
+            shotC.velocity = pygame.Vector2(-0.5,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.0
+        elif self.__weapon_level == 4:
+            shotA = Shot(x, y, SHOT_RADIUS + 2)
+            shotB = Shot(x, y, SHOT_RADIUS + 2)
+            shotC = Shot(x, y, SHOT_RADIUS + 2)
+            shotD = Shot(x, y, SHOT_RADIUS + 2)
+
+            shotA.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.2
+            shotB.velocity = pygame.Vector2(0.5,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.0
+            shotC.velocity = pygame.Vector2(-0.5,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.0
+            shotD.velocity = pygame.Vector2(0,-1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.1
+    
+    
+    def power_up(self) -> None:
+        if self.__weapon_level <= 3:
+            self.__weapon_level += 1
+
+    def getLives(self) -> int:
+        return self.__lives
+
+    def die(self) -> None:
+        self.__lives -= 1
