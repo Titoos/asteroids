@@ -1,4 +1,5 @@
 import pygame
+import math
 from circleshape import CircleShape
 from shot import Shot
 from constants import *
@@ -9,8 +10,8 @@ class Player(CircleShape):
         super().__init__(x, y, PLAYER_RADIUS)
         self.rotation= 0
         self.shot_cd = 0
-        self.__lives = 3
-        self.__weapon_level = 1
+        self.__lives = PLAYER_LIVES
+        self.__weapon_level = 0
 
     def triangle(self) -> list[pygame.Vector2]:
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
@@ -62,21 +63,43 @@ class Player(CircleShape):
     def shoot(self) -> None:
         x = self.position[0]
         y = self.position[1]
-        if self.__weapon_level == 1:
+        if self.__weapon_level == 0:
             shot = Shot(x, y, SHOT_RADIUS)
-            shot.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED
-        if self.__weapon_level == 2:
-            shot = Shot(x, y, SHOT_RADIUS + 2)
-            shot.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.1
+            shot.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED 
+        elif self.__weapon_level == 1:
+            r = math.radians(self.rotation)
+            x1 = x + 15 * math.cos(r) 
+            y1 = y + 15 * math.sin(r)
+            x2 = x - 15 * math.cos(r) 
+            y2 = y - 15 * math.sin(r)
+            shotA = Shot(x1, y1, SHOT_RADIUS)
+            shotB = Shot(x2, y2, SHOT_RADIUS)
+            shotA.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED
+            shotB.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED
+        elif self.__weapon_level == 2:
+            shot = Shot(x, y, SHOT_RADIUS * 2)
+            shot.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.3
         elif self.__weapon_level == 3:
+            r = math.radians(self.rotation)
+            x1 = x + 15 * math.cos(r) 
+            y1 = y + 15 * math.sin(r)
+            x2 = x - 15 * math.cos(r) 
+            y2 = y - 15 * math.sin(r)
+            shotA = Shot(x1, y1, SHOT_RADIUS)
+            shotB = Shot(x2, y2, SHOT_RADIUS)
+            shotC = Shot(x , y,  SHOT_RADIUS + 3)
+            shotA.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.2
+            shotB.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.2
+            shotC.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.2
+        elif self.__weapon_level == 4:
             shotA = Shot(x, y, SHOT_RADIUS + 2)
             shotB = Shot(x, y, SHOT_RADIUS)
             shotC = Shot(x, y, SHOT_RADIUS)
 
             shotA.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.1
-            shotB.velocity = pygame.Vector2(0.5,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.0
-            shotC.velocity = pygame.Vector2(-0.5,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.0
-        elif self.__weapon_level == 4:
+            shotB.velocity = pygame.Vector2(0.3,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.0
+            shotC.velocity = pygame.Vector2(-0.3,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.0
+        elif self.__weapon_level == 5:
             shotA = Shot(x, y, SHOT_RADIUS + 2)
             shotB = Shot(x, y, SHOT_RADIUS + 2)
             shotC = Shot(x, y, SHOT_RADIUS + 2)
@@ -85,11 +108,22 @@ class Player(CircleShape):
             shotA.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.2
             shotB.velocity = pygame.Vector2(0.5,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.0
             shotC.velocity = pygame.Vector2(-0.5,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.0
-            shotD.velocity = pygame.Vector2(0,-1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.1
-    
+            shotD.velocity = pygame.Vector2(0,-1).rotate(self.rotation) * PLAYER_SHOOT_SPEED * 1.2
+        elif self.__weapon_level == 6:
+            r = math.radians(self.rotation)
+            x1 = x + 18 * math.cos(r) 
+            y1 = y + 18 * math.sin(r)
+            x2 = x - 18 * math.cos(r) 
+            y2 = y - 18 * math.sin(r)
+            shotA = Shot(x1, y1, SHOT_RADIUS + 2)
+            shotB = Shot(x2, y2, SHOT_RADIUS * 2)
+            shotC = Shot(x , y,  SHOT_RADIUS + 2)
+            shotA.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED *1.5
+            shotB.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED *1.5
+            shotC.velocity = pygame.Vector2(0,1).rotate(self.rotation) * PLAYER_SHOOT_SPEED *1.5
     
     def power_up(self) -> None:
-        if self.__weapon_level <= 3:
+        if self.__weapon_level <= 5:
             self.__weapon_level += 1
 
     def getLives(self) -> int:

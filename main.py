@@ -9,11 +9,11 @@ from asteroid import Asteroid
 from shot import Shot
 from game import Game
 
-def render_message(message: str, screen: object, font: object)->None:
-    kill_message = font.render(message, False, pygame.Color('#FFFFFF'))
-    screen.blit(kill_message, (SCREEN_WIDTH / 2 -100, SCREEN_HEIGHT / 2))
+def render_message(message: str, screen: pygame.Surface, font: object)->None:
+    font = font.render(message, False, pygame.Color('#FFFFFF'))
+    screen.blit(font, (SCREEN_WIDTH / 2 -100, SCREEN_HEIGHT / 2))
 
-def waitForSpace() -> None:
+def waitForKey() -> None:
     while True:
         event = pygame.event.wait()
         if event.type == 768:
@@ -47,12 +47,13 @@ def main():
     asteroidfield = AsteroidField()
     game = Game(player.getLives())
     power_timer = 0 
+
     while True:
         screen.fill("black")
-        updatable.update(dt)
+        dt = clock.tick(FPS) / 1000
         game.render_ui(my_font, screen)
-        for asteroid in asteroids:
 
+        for asteroid in asteroids:
             if asteroid.collides_with(player):
                 log_event("player_hit")
                 player.die()
@@ -60,38 +61,43 @@ def main():
                 killAllAsteroids(asteroids)
                  
                 if player.getLives() > 0:
+                    screen.fill("black")
                     render_message(f"You died. You have {player.getLives()} lives remaining", screen, my_font)
                     pygame.display.flip() 
-                    waitForSpace()
+                    waitForKey()
                 else:
                     render_message(f"GAME OVER!", screen, my_font)
                     pygame.display.flip() 
-                    waitForSpace()
+                    waitForKey()
                     sys.exit()
                 
             for shot in shots:
                 if shot.collides_with(asteroid):
                     log_event("asteroid_shot")
-                    game.update_score(10 +ASTEROID_MAX_RADIUS - asteroid.radius)
+                    game.update_score(ASTEROID_MAX_RADIUS)
                     shot.kill()
                     asteroid.split()
                     if len(powerups) < 2 and power_timer > game.get_level() * POWERUP_DELAY:
-                        powerup = Powerup(asteroid.position[0], asteroid.position[1])
+                        powerup = Powerup(asteroid.position.x, asteroid.position.y)
                         power_timer = 0
+                    continue
+
         for powerup in powerups:
             if powerup and player.collides_with(powerup):
                 player.power_up()
                 powerup.kill()
-        for d in drawable:
-            d.draw(screen)
 
-        #log_state()
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
 
+        updatable.update(dt)
+
+        for d in drawable:
+            d.draw(screen)
+
+        #log_state()
         pygame.display.flip() 
-        dt = clock.tick(FPS) / 1000
         power_timer += dt
 
 if __name__ == "__main__":

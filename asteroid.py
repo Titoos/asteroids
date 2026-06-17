@@ -31,13 +31,12 @@ class Asteroid(CircleShape):
 
     def split(self) -> None:
         self.kill()
-        if self.radius < ASTEROID_MIN_RADIUS:
+        if self.radius <= ASTEROID_MIN_RADIUS:
             return
-
         log_event("asteroid_split")
         x = self.position[0]
         y = self.position[1]
-        angle = random.uniform(20,50)
+        angle = random.uniform(15,60)
         velocity1 = self.velocity.rotate(angle)
         velocity2 = self.velocity.rotate(-angle)
         radius = self.radius - ASTEROID_MIN_RADIUS
